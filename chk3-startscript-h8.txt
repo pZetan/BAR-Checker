@@ -1,0 +1,66 @@
+[GAME]
+{
+	// BAR-Checker v3, the 60% / real-time leg (25 Sep 2026): the 6.1K-unit bench load
+	// on its own map and game archive: 'Beyond All Reason bench1' is the
+	// BAR-Bench.sdd mutator (benchmark_playback.lua and its determinism stubs) staged into runtime-install\games with
+	// its dependency pointed at this install's BAR archive. Teams, allyteams, AIs and modoptions match the captured
+	// start script minus its debugcommands: the checker's gadget sends
+	// '/luarules bench_start' itself at a fixed frame. The player spectates (see the PLAYER0 line).
+	MapName = Project SD-129 v1.0;
+	GameType = Beyond All Reason bench1;
+	GameStartDelay = 0;
+	StartPosType = 0;
+	MyPlayerName = ChkRunner;
+	IsHost = 1;
+	OnlyLocal = 1;
+
+	// Determinism pins as in chk3-startscript.txt; the GameID in the sixteen-byte form the parser takes exactly
+	// (the gui2 lesson of 16 Sep 2026), its own last bytes.
+	FixedRNGSeed = 20260825;
+	GameID = 5c 83 26 41 7d 19 3a fd ea 20 26 09 25 00 00 02;
+
+	NumPlayers = 1;
+
+	[MODOPTIONS]
+	{
+		chk_pace = 1;                 // the synced oracle half's identity for this leg (the 60% leg, 30 Sep 2026; gui4's chk_rt until then)
+		disable_fogofwar = 1;
+		experimentalextraunits = 1;
+		experimentallegionfaction = 1;
+		maxunits = 8000;              // team 0 alone carries 4763 of the snapshot's 6079 units
+		chk_pace_team0_limit = 18000; // 9 Nov 2026 (the operator): team 0's unit limit from f=1, the difference moved from teams 1-3 (chk3_oracle.lua paceTeam0Limit); its most units at once is 17,503 (tools\h8-load\make_h8_snapshot.py)
+		multiplier_energyproduction = 10;
+		multiplier_resourceincome = 10;
+		multiplier_metalextraction = 10;
+		multiplier_energyconversion = 2;
+		dynamiccheats = 1;
+		allowuserwidgets = 0;
+		maxspeed = 20;
+		teamcolors_anonymous_mode = disabled;
+	}
+
+	[ALLYTEAM0] { NumAllies = 0; StartRectLeft = 0; StartRectRight = 0.3; StartRectTop = 0; StartRectBottom = 1; }
+	[ALLYTEAM1] { NumAllies = 0; StartRectLeft = 0.7; StartRectRight = 1; StartRectTop = 0; StartRectBottom = 1; }
+
+	[TEAM0] { AllyTeam = 0; TeamLeader = 0; }
+	[TEAM1] { AllyTeam = 1; TeamLeader = 0; }
+	[TEAM2] { AllyTeam = 1; TeamLeader = 0; }
+	[TEAM3] { AllyTeam = 1; TeamLeader = 0; }
+
+	// 25 Sep 2026: a SPECTATOR with full select, as on gui2. Measured with a real player on team 0 (pin rt-a): the
+	// stock widgets ordered the player's 4763 spawned units (8178 and 8048 NETMSG_AICOMMAND packets in two runs) at
+	// net-timed frames and the sim diverged from the first checkpoint after the spawn. A spectator's orders are
+	// dropped by the sim; its selection, group hotkeys, box drags and build placement still run (full select).
+	[PLAYER0] { Name = ChkRunner; Team = 0; Spectator = 1; }
+
+	// 25 Sep 2026: team 0 carries a NullAI as well - the stock game_end gadget kills a team that has no active
+	// non-spectator player and no AI (CheckPlayer: an empty player set counts as all resigned; a missing leader gets
+	// a 12-second grace), and the stock autoquit widget then ends the game 12 seconds after the game over: measured
+	// with the spectator alone (pin rt-a2), team 0 dead at 360 with its 4763 units, the game quit before 800, and
+	// under the variance tool's suspensions the kill landed before the spawn at 300. An AI team is never killed by
+	// that rule; the AI orders nothing (NullAI).
+	[AI3] { ShortName = NullAI; Version = 0.1;    Name = Bench0; Host = 0; Team = 0; }
+	[AI0] { ShortName = NullAI; Version = 0.1;    Name = Bench1; Host = 0; Team = 1; }
+	[AI1] { ShortName = NullAI; Version = 0.1;    Name = Bench2; Host = 0; Team = 2; }
+	[AI2] { ShortName = NullAI; Version = 0.1;    Name = Bench3; Host = 0; Team = 3; }
+}

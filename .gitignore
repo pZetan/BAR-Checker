@@ -1,0 +1,21 @@
+# The game install, run output and engine trees are local (docs/runtime-install.md, broken-builds/README.md).
+/runtime-install/
+/runs-v3/
+/engine-src/
+/engine-build/
+
+# baseline-v3: only the digests, the pins and the frozen oracles are tracked. -Mode baseline also writes the raw streams
+# here (hundreds of MB, several over GitHub's 100 MB file limit).
+/baseline-v3/*
+!/baseline-v3/*.digests
+!/baseline-v3/pins.sha256
+!/baseline-v3/*.frozen
+
+# Broken-build outputs and the build tools' source backups.
+/broken-builds/**/*.exe
+/broken-builds/**/*.pdb
+/broken-builds/**/*.orig
+/broken-builds/**/*.log
+/broken-builds/**/*binary-hash.json
+
+__pycache__/

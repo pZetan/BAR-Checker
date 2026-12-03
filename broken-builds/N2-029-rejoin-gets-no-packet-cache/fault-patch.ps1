@@ -1,0 +1,38 @@
+    @{ name    = 'N2-029-rejoin-gets-no-packet-cache'
+       cluster = 'N2-029 Reconnect resync - the replay half: BindConnection sends a rejoining player nothing from the packet cache (GameServer.cpp:3098), so the client never receives the game start and the frames it missed'
+       collector = 'c2''s synced records against its host (Compare-Legs c2/hc on the chk_results stream) and against c2''s own embedded baseline; c2''s exit code and stream completeness (the wrapper''s FAIL-EXIT and short-output arms)'
+       file    = 'rts\Net\GameServer.cpp'
+       # BindConnection's accept path (GameServer.cpp:3040-3101) gives a fresh link the game data and its
+       # player number, then every packet broadcast since the game started (:3098-3099, the packetCache kept while
+       # canReconnect holds, :556-557). That replay IS the resynchronisation: the rejoining client simulates the
+       # cached frames from its loaded initial state and then continues live, so its records converge with the
+       # host's (measured on the base engine: c2's chk_results agree with hc's). The build skips the replay for a
+       # rejoin (`if (!newPlayer.isReconn)`), guard-free (server side; isReconn = gameHasStarted at bind time).
+       # Checker additions (7 Sep 2026, the client pair): chk3-run.ps1 runs three more headless legs - 'hc' hosts the stock script with one extra LISTED spectator (chk3-startscript-hc.txt: NumPlayers = 2, [PLAYER1] ChkClient, Spectator = 1, HostIP localhost as the host resolves it - a client dialling 127.0.0.1 was never heard); 'c1' joins it as that spectator as soon as hc's console shows its server thread running (Start-DueDependents, polled from the gui load-phase wait and the wait loop), records the shared game and quits itself at f=330 (cfg ChkQuitFrame -> chk3_oracle.lua unsynced GameFrame -> quitforce; the engine sends NETMSG_QUIT from ~CNetProtocol, NetProtocol.cpp:42); 'c2' is the same player relaunched 5 s after the wrapper saw c1 exit (past the server's one-second disconnect window, GameParticipant.cpp:52/:72 - measured: a rejoin inside it is bound as a link reconnection without game data), rejoins through BindConnection (GameServer.cpp:2977, allowed while canReconnect), receives the packet cache (:3098) and resimulates the game from frame 0 to END at its own rate. hc runs on past END until the wrapper writes 'chk3-quit.txt' into its write dir once c2 has exited (Release-FinishedHosts; the oracle polls the marker every 30 frames past END; ChkQuitFrame = 26400 is the backstop), so its server outlives c2's catch-up by construction - a server that dies first takes its unacknowledged packets with it. A client leg sends nothing to its host (chk3_oracle.lua sendToHost / CLIENT_LEG gates every console command and Lua message the unsynced half addresses to the server). The pair joins no existing leg; the 'multi' legs' NET views digest only the host's own sync responses ('#B NETPERLEG 33 p0', '#B NETSEQ 33 p0' - a client more than 300 frames behind is never sync-checked by the server, and its echoes are net-timed), keep every other bucket order-insensitive (the two clients finish loading in a net-timed order), scrub the host-only ' -> Address:' system message (the client's ephemeral port) and bound c1's frame-carrying messages at 230 (its quit frame minus the usual 100). Verdict arms: every pair leg against its own embedded baseline, Compare-Legs on the chk_results stream for c1/hc and c2/hc, and hc/h1 on every synced block but the deep ones (whose only hc/h1 difference is BAR's per-player rules param player_1_readyState, printed as information); the spectator's LuaUI sees the whole map and receives the host's unsynced messages on net-timed frames, so its unsynced records are compared per-leg only. Measured 7 Sep 2026 (runs-v3/20260907-085157-baseline, control 085451-check): all eight legs PASS, c1/hc 25, c2/hc 622 and hc/h1 566 blocks identical, 133 s wall.
+       find    = '	for (const std::shared_ptr<const netcode::RawPacket>& p: packetCache)' + [char]10 + '		newPlayer.SendData(p);' + [char]10 + ''
+       repl    = '	for (const std::shared_ptr<const netcode::RawPacket>& p: packetCache)' + [char]10 + '		if (!newPlayer.isReconn) newPlayer.SendData(p);' + [char]10 + ''
+       # MEASURED 7 Sep 2026, -Mode check -HeadlessExe spring-broken-headless.exe, runs-v3/20260907-091145-check vs
+       # control runs-v3/20260907-085451-check: h1, h4, h32, gui, sv and c1 PASS, the host's synced records PASS
+       # (measure.py 'SYNCED-FILE: all blocks identical'); the rejoined client is bound and given the game data but
+       # none of the cached packets (hc console: 'Connection attempt from ChkClient' / '-> Connection established (given
+       # id 1)' at f=985 and nothing replayed), so it never sees the game start and simulates its freshly loaded state
+       # against the host's live frames - "c2: FAIL - MISSING block 'dump1320-1323|frame: 1320, seed: 20260825' (short
+       # output = FAIL) [1295 differ, 18 missing, 10 extra of 1660; by stream: chk_results=777 chk_results_ui=508 net=17
+       # dump1320-1323=10 dump855-858=10 diagerr=1] kinds: chk_results[f=1467656 pc=159494 u=112878 fori=74999 ori=56439
+       # act=42329 cmd=28398 wpn=26776 mt=13857 t=10632 p=5716 rp=2046 ulife=1416 los=900 w=880 q=442 hm=432 uhm=432
+       # selids=424 seldefs=418 seltally=418 sel=412 hmt=408 uhmt=408 tbo=110 ai=31 umf=24] chk_results_ui[pc=79747
+       # u=56439 cmd=14199 ids=10316 FeatureCreated=5154 UnitEnteredLos=4592 UnitEnteredRadar=4520 UnitCmdDone=3812
+       # FeatureDestroyed=3070 UnitDestroyed=2059 UnitCreated=2001 UnitFinished=1997 UnitIdle=1822 UnitEnteredWater=1523
+       # UnitLeftLos=1181 UnitLeftRadar=1118 sel=426 selsorted=418 selcount=408 UnitCommand/64=264 UnitDamaged/64=191
+       # UnitSeismicPing=170 UnitEnteredAir=128 GroupChanged=75 grp=69 UnitLeftAir=47 UnitStunned=43 UnitGiven=22
+       # UnitTaken=22 RecvLuaMsg=20 UnitLeftWater=18 UnitLoaded=14 StockpileChanged=7 UnitCloaked=6 TeamDied=4 path=4
+       # UnitFromFactory=3 GamePaused=2 PlayerChanged=2 UnitDecloaked=2 boxAunits=2 boxBunits=2 Console=1 TeamChanged=1
+       # UnitUnloaded=1] ...", 'LEGS c2/hc: first differing block chk_results|#B S 0 (after 0 identical)'; the host's NET
+       # view moves too ("hc: FAIL - block 'net|#B NET 30' differs [3 differ, 0 missing, 0 extra of 1661; by stream:
+       # net=3] kinds: net[GAMEOVER=2 SYSTEMMSG=2 id39=2]"). 'OVERALL: FAIL [454.6s wall]' - the server's lag
+       # protection throttled the game while the client stayed ~985 frames behind for the whole run - exit 1.
+       needsFullMatrix = $true   # detects on another leg than h1 or between legs; the sweep runs -Mode check for it
+       # 30 Sep 2026 (operator, C1): 'uhm' and 'uhmt' leave this list - the rejoining client writes no unsynced heightmap
+       # read since C1 (its catch-up batches have no bound); every other kind stays and the build is re-proved.
+       expectedKinds = @('f', 'pc', 'u', 'fori', 'ori', 'act', 'cmd', 'wpn', 'mt', 't', 'p', 'rp', 'ulife', 'los', 'w', 'q', 'hm', 'selids', 'seldefs', 'seltally', 'sel', 'hmt', 'tbo', 'ai', 'umf', 'ids', 'FeatureCreated', 'UnitEnteredLos', 'UnitEnteredRadar', 'UnitCmdDone', 'FeatureDestroyed', 'UnitDestroyed', 'UnitCreated', 'UnitFinished', 'UnitIdle', 'UnitEnteredWater', 'UnitLeftLos', 'UnitLeftRadar', 'selsorted', 'selcount')   # record kinds this build must move, copied from the FAIL line's kinds: part
+       sigName = 'the rejoined client''s records diverge from the host''s from its first checkpoint (c2/hc: differs at S 0; 1295 of 1660 blocks against its baseline) and the host''s NET view moves (GAMEOVER, SYSTEMMSG, PLAYERLEFT buckets); every other leg identical' },

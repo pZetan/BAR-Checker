@@ -1,0 +1,4 @@
+# Byte-exact checkout for every file. The pinned Lua files are SHA-256 checked against baseline-v3/pins.sha256 and mix
+# line endings (chk3_oracle.lua CRLF, chk3_oracle_ui.lua LF); make_h8_snapshot.py refuses a CRLF original. A line-ending
+# conversion would make every run TAMPERED, so git never converts anything here.
+* -text

@@ -1,0 +1,54 @@
+[GAME]
+{
+	// BAR-Checker v3, the player leg 'pl' (25 Sep 2026): the stock game on the normal map with the stock widgets
+	// (luaUiConfig default, as gui2) and a REAL PLAYER on a live team - what the gui leg (pinned config, no stock
+	// widget) and gui2 (its player's team 0 owns nothing and is dead by frame 120, so its player spectates from the
+	// first checkpoint: Team.cpp:269-272 demotes a dead team's players) cannot give: a player's own factory under the
+	// stock grid menu and quota widgets (test session N02; B13), a player's real line of sight for the ghost of a
+	// transported building (test session N07; B17). Two teams: the player's team 0 (its commander spawned by the game
+	// at the start position) and a NullAI team 1 as the enemy. The synced oracle half runs only this leg's own
+	// phases ('pl-' names, the rt pattern); the captures are the wrapper's (capture on), one per held frame.
+	MapName = Supreme Isthmus v1.7;
+	GameType = Beyond All Reason baseline-5c8326417;
+	GameStartDelay = 0;
+	// Review row 29 (2 Oct 2026; the operator's rulings 35, 43, 49 and 53): choose-in-game, so that BAR's 'Start Boxes'
+	// widget loads (it returns false under any other start type) and draws the large start-unit icons on the minimap until
+	// the game frame passes 1. The checker's widget places both start positions at its first Update (chk3_oracle_ui.lua):
+	// the AI's with BAR's 'aiPlacedPosition' message (allow_enemy_ai_spawn_placement below), then team 0's with
+	// Spring.RequestStartPosition(1500, y, 1200, true) - the spots [TEAM0] / [TEAM1] gave before; ready at once.
+	StartPosType = 2;
+	MyPlayerName = ChkRunner;
+	IsHost = 1;
+
+	// Determinism pins as in chk3-startscript.txt; the GameID in the sixteen-byte form the parser takes exactly
+	// (the gui2 lesson of 16 Sep 2026), its own last bytes.
+	FixedRNGSeed = 20260825;
+	GameID = 5c 83 26 41 7d 19 3a fd ea 20 26 09 25 00 00 03;
+
+	NumPlayers = 1;
+
+	[MODOPTIONS]
+	{
+		chk_pl = 1;                   // the synced oracle half's identity for this leg
+		deathmode = own_com;
+		FixedAllies = 0;
+		startmetal = 100000;
+		startenergy = 100000;
+		disablemapdamage = 0;
+		allowuserwidgets = 0;
+		maxspeed = 20;
+		teamcolors_anonymous_mode = disabled;
+		allow_enemy_ai_spawn_placement = 1;   // review row 29 (the operator's ruling 53, 2 Oct 2026): the player places the AI's start on its old spot ('aiPlacedPosition', game_initial_spawn.lua:373-400)
+	}
+
+	[ALLYTEAM0] { NumAllies = 0; }
+	[ALLYTEAM1] { NumAllies = 0; }
+
+	[TEAM0] { AllyTeam = 0; TeamLeader = 0; Side = Armada; StartPosX = 1500; StartPosZ = 1200; }   // (the positions: placed in game under StartPosType 2, see above)
+	[TEAM1] { AllyTeam = 1; TeamLeader = 0; Side = Cortex; StartPosX = 4800; StartPosZ = 1200; }
+
+	// the real player on team 0: the stock widgets that leave for a spectator (the quota widget, the cloak rule) stay
+	[PLAYER0] { Name = ChkRunner; Team = 0; Spectator = 0; }
+
+	[AI0] { ShortName = NullAI; Version = 0.1;    Name = ChkAI1; Host = 0; Team = 1; }
+}

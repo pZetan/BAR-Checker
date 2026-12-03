@@ -1,0 +1,8 @@
+{
+  "scope": [
+    "K12"
+  ],
+  "reference_source": "<test-session>\\engine-src\\rts\\Game\\SelectedUnitsHandler.cpp",
+  "reference_sha256": "1ddb7476e0f898dc4da5c757a3d5c2242670d23a0a0a6a45c38185da0c50dffd",
+  "qualification": "pending"
+}

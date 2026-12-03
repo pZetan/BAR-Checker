@@ -1,0 +1,8 @@
+{
+  "scope": [
+    "G01"
+  ],
+  "source": "<test-session>\\engine-src\\rts\\Game\\UI\\Groups\\GroupHandler.cpp",
+  "source_sha256": "2afd519ead78da1dfcb29adc3aa4e851d380316e620d93212715d958dc0e9735",
+  "qualification": "unbuilt/unqualified; notification mechanism is known, real visual consequence still pending"
+}

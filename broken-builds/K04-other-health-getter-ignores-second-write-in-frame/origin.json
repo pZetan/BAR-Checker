@@ -1,0 +1,10 @@
+{
+  "scope": [
+    "K04"
+  ],
+  "reference_source": "<test-session>\\engine-src\\rts\\Lua\\LuaSyncedRead.cpp",
+  "reference_sha256": "f80e6e8c4c2d3d899dc77d7730eae3b44303098edee565cc829619812f9d4b2a",
+  "fault": "Unsynced GetUnitHealth incorrectly caches once per simulation frame",
+  "independent_dispatch_fault": false,
+  "qualification": "pending"
+}

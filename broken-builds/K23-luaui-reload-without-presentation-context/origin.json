@@ -1,0 +1,9 @@
+{
+  "scope": [
+    "K23"
+  ],
+  "reference_source": "<test-session>\\engine-src\\rts\\Lua\\LuaUI.cpp",
+  "reference_sha256": "1d83f8d214804b05c1adfec30ad5806900c9df0a847ab5d4d1d0ae3ebe7e68fd",
+  "qualification": "pending",
+  "limitation": "One invalid lifetime/context mechanism; no claim of deterministic detection of every race interleaving."
+}

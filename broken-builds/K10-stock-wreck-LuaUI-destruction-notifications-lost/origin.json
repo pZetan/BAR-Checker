@@ -1,0 +1,8 @@
+{
+  "scope": [
+    "K10"
+  ],
+  "source": "<test-session>\\engine-src\\rts\\Lua\\LuaHandle.cpp",
+  "source_sha256": "013a00ba2077b585af9909253887e9222e29780016ecb1793eb9487977ea9516",
+  "qualification": "unbuilt/unqualified; notification mechanism is known, real visual consequence still pending"
+}

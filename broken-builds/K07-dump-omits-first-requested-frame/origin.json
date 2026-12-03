@@ -1,0 +1,8 @@
+{
+  "scope": [
+    "K07"
+  ],
+  "reference_source": "<test-session>\\engine-src\\rts\\System\\Sync\\DumpState.cpp",
+  "reference_sha256": "07f5a8a9ec2c949332c23b13b93e2a46d9b3e61514d06e1c3727f28257acba09",
+  "qualification": "pending"
+}

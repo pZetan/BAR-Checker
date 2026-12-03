@@ -1,0 +1,9 @@
+{
+  "scope": [
+    "K24"
+  ],
+  "reference_source": "<test-session>\\engine-src\\rts\\System\\EventHandler.cpp",
+  "reference_sha256": "d03395d667cf340215663a5dfecd201c72de3219d71c1376e52768b0bcfc5f7a",
+  "qualification": "pending",
+  "limitation": "One invalid lifetime/context mechanism; no claim of deterministic detection of every race interleaving."
+}

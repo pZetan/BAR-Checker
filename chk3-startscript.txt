@@ -1,0 +1,88 @@
+[GAME]
+{
+	// BAR-Checker v3: STOCK game content. Every trigger is driven by the pinned
+	// oracle gadget the wrapper temporarily stages into BAR.sdd and then deletes.
+	MapName = Supreme Isthmus v1.7;
+	GameType = Beyond All Reason baseline-5c8326417;
+	GameStartDelay = 0;
+	StartPosType = 3;
+	MyPlayerName = ChkRunner;
+	IsHost = 1;
+
+	// Determinism pins.
+	//  FixedRNGSeed  - the synced RNG. Also short-circuits the gameID->RNG seeding
+	//                  at GameServer.cpp:274-279, which is why a fixed GameID below
+	//                  is sim-neutral.
+	//  GameID        - GameServer.cpp:2143 seeds gameID.intArray[0] with time(nullptr),
+	//                  and DumpState writes it into every dump header. Left unset, the
+	//                  header differs on every run and every leg and the wrapper would
+	//                  FAIL on it. GameSetup.cpp:620 reads GAME\GameID to fix it.
+	FixedRNGSeed = 20260825;
+	GameID = 0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e;
+
+	NumPlayers = 1;
+
+	[MODOPTIONS]
+	{
+		deathmode = own_com;          // NOT neverend: team death is a required trigger (A1)
+		FixedAllies = 0;
+		startmetal = 100000;
+		startenergy = 100000;
+		disablemapdamage = 0;
+		allowuserwidgets = 0;         // belt+braces with the pinned LuaUI config
+		maxspeed = 20;                // ceiling for the scripted speed profile (J2)
+	}
+
+	[ALLYTEAM0] { NumAllies = 0; }
+	[ALLYTEAM1] { NumAllies = 0; }
+	[ALLYTEAM2] { NumAllies = 0; }
+
+	// W2's four CRASH-P findings had only 5 TeamDied deliveries per run to fire in -
+	// the thinnest sampling of any race in the set (crash-sampling.py). That was capped
+	// by THREE teams, which was a choice, not a limit: MAX_TEAMS is 255
+	// (GlobalConstants.h:77). Nine more teams replicate the team-death scenario nine
+	// more times. They carry ONE commander each, so the wall-time cost is nine units,
+	// not nine armies, and they have NO AI - KillTeam on a team with a live AI is the
+	// crash class that already took out h32 at f=874.
+	[ALLYTEAM3] { NumAllies = 0; }
+	[ALLYTEAM4] { NumAllies = 0; }
+	[ALLYTEAM5] { NumAllies = 0; }
+	[ALLYTEAM6] { NumAllies = 0; }
+	[ALLYTEAM7] { NumAllies = 0; }
+	[ALLYTEAM8] { NumAllies = 0; }
+	[ALLYTEAM9] { NumAllies = 0; }
+	[ALLYTEAM10] { NumAllies = 0; }
+	[ALLYTEAM11] { NumAllies = 0; }
+
+	// One team in each AI state (PLAN 4.0):
+	//   team 0  human player - the pinned observer; the L stream reads its allyteam
+	//   team 1  NullAI       - main opposing army; scripted orders stay uncontested
+	//   team 2  NullAI       - short-lived side force, dies at f=850
+	//
+	// BARb (CircuitAI) was scheduled here and FAILED BOTH GATES on measurement
+	// (run 20260827-023132):
+	//   determinism - leg h1 vs h4 diverged at f=120 on unit 6424, a TEAM 2 unit,
+	//                 heading 31963 vs -31193. PLAN 7.3 requires bit-identical legs.
+	//   budget      - it builds map-wide influence/threat/grid data at load: the h1
+	//                 leg's load went 17s -> 90.8s, h32's to 11.2s (it parallelises,
+	//                 so the cost tracks worker count).
+	// Per PLAN 4, W22 / H2 / H3 and the order-loss half of W9 are therefore
+	// UNCOVERED with a measured reason rather than a guess.
+	[TEAM0] { AllyTeam = 0; TeamLeader = 0; Side = Armada; StartPosX = 1500; StartPosZ = 1200; }
+	[TEAM1] { AllyTeam = 1; TeamLeader = 0; Side = Cortex; StartPosX = 4800; StartPosZ = 1200; }
+	[TEAM2] { AllyTeam = 2; TeamLeader = 0; Side = Armada; StartPosX = 3200; StartPosZ = 2600; }
+	[TEAM3] { AllyTeam = 3; TeamLeader = 0; Side = Cortex; StartPosX = 2850; StartPosZ = 2450; }
+	[TEAM4] { AllyTeam = 4; TeamLeader = 0; Side = Armada; StartPosX = 3070; StartPosZ = 2450; }
+	[TEAM5] { AllyTeam = 5; TeamLeader = 0; Side = Cortex; StartPosX = 3290; StartPosZ = 2450; }
+	[TEAM6] { AllyTeam = 6; TeamLeader = 0; Side = Armada; StartPosX = 2850; StartPosZ = 2560; }
+	[TEAM7] { AllyTeam = 7; TeamLeader = 0; Side = Cortex; StartPosX = 3070; StartPosZ = 2560; }
+	[TEAM8] { AllyTeam = 8; TeamLeader = 0; Side = Armada; StartPosX = 3290; StartPosZ = 2560; }
+	[TEAM9] { AllyTeam = 9; TeamLeader = 0; Side = Cortex; StartPosX = 2850; StartPosZ = 2670; }
+	[TEAM10] { AllyTeam = 10; TeamLeader = 0; Side = Armada; StartPosX = 3070; StartPosZ = 2670; }
+	[TEAM11] { AllyTeam = 11; TeamLeader = 0; Side = Cortex; StartPosX = 3290; StartPosZ = 2670; }
+
+	[PLAYER0] { Name = ChkRunner; Team = 0; Spectator = 0; }
+
+	[AI0] { ShortName = NullAI; Version = 0.1;    Name = ChkAI1; Host = 0; Team = 1; }
+	[AI1] { ShortName = NullAI; Version = 0.1;    Name = ChkAI2; Host = 0; Team = 2; }
+}

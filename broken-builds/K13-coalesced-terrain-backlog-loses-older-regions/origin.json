@@ -1,0 +1,8 @@
+{
+  "scope": [
+    "K13-SKIP"
+  ],
+  "reference_source": "<test-session>\\engine-src\\rts\\Map\\ReadMap.cpp",
+  "reference_sha256": "cae3071cd2bfbfa466db4e791db719111266735ac2b167da0db47a2e3d496544",
+  "qualification": "pending intended lost-region raw attribution; sweep not authorised"
+}

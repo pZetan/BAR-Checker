@@ -1,0 +1,10 @@
+{
+  "scope": [
+    "K21"
+  ],
+  "reference_source": "<test-session>\\engine-src\\rts\\Rendering\\Env\\Particles\\ProjectileDrawer.cpp",
+  "reference_sha256": "76ec7a8b193634ac60888e6b0c65a32b735535e5021d05b1539d75b4ca6d56b9",
+  "qualification": "pending",
+  "fault": "consumer list pointer refreshed by frame number instead of each replaced view",
+  "matched_control": "K21-control-projectile-cache-refreshes-each-view"
+}

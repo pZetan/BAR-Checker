@@ -1,0 +1,8 @@
+{
+  "scope": [
+    "K14"
+  ],
+  "reference_source": "<test-session>\\engine-src\\rts\\Rendering\\Env\\Decals\\GroundDecalHandler.cpp",
+  "reference_sha256": "68baf1af723f1338dadb874b03ef01aca97b22ade9098d3c94e249be8f554cd3",
+  "qualification": "pending"
+}
